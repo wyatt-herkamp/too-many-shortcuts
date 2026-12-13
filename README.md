@@ -24,6 +24,7 @@ and [Nmuk](https://github.com/Siphalor/nmuk)
 - 26.1
 - 26.2
 - 26.3
+- 26.4
 
 ### Version Policy
 

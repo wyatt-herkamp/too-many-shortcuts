@@ -31,8 +31,8 @@ loom {
         register("tms_gui") {
             sourceSet(project(":gui").sourceSets.main.get())
         }
-        register("tms-gui-26_1") {
-            sourceSet(project(":gui:26_1").sourceSets.main.get())
+        register("tms-gui-26_4") {
+            sourceSet(project(":gui:26_4").sourceSets.main.get())
         }
         register("tms_shortcuts") {
             sourceSet(project(":shortcuts").sourceSets.main.get())
@@ -51,12 +51,14 @@ dependencies {
 
     include(project(":gui"))
     include(project(":gui:26_1"))
+    include(project(":gui:26_4"))
     include(project(":shortcuts"))
     include(project(":shortcuts:shortcuts-26_1_and_after"))
 
     // So, you cant do a clean build with these options. However, you can only run the mod in development mode with these options.
+    // Only the gui module matching minecraft_version goes on the dev classpath: the per-version gui modules share class names.
     runtimeOnly(project(":gui"))
-    runtimeOnly(project(":gui:26_1"))
+    runtimeOnly(project(":gui:26_4"))
     runtimeOnly(project(":shortcuts"))
     runtimeOnly(project(":shortcuts:shortcuts-26_1_and_after"))
 
@@ -99,6 +101,11 @@ allprojects {
         processResources {
             duplicatesStrategy = DuplicatesStrategy.INCLUDE
             inputs.property("version", project.version)
+            // Without these, editing a range in gradle.properties leaves a stale fabric.mod.json in the jar.
+            listOf(
+                "minecraft_range", "fabric_loader_range", "fabric_kotlin_version", "module_id",
+                "mixin", "access_widener", "main", "source_url", "discord_url",
+            ).forEach { key -> inputs.property(key, project.findProperty(key)?.toString() ?: "") }
             filesMatching("fabric.mod.json") {
                 expand(getProperties())
                 expand(mutableMapOf("version" to project.version))

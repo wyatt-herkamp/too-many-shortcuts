@@ -2,6 +2,7 @@ package dev.kingtux.tms.compat
 
 import com.mojang.blaze3d.platform.InputConstants
 import com.mojang.blaze3d.platform.Window
+import net.minecraft.client.input.KeyEvent
 import dev.kingtux.tms.TooManyShortcutsCore
 
 /**
@@ -91,6 +92,22 @@ object InputCompat {
         }
     }
 
+    /**
+     * A non-repeat [KeyEvent].
+     *
+     * 26.4 added a `repeat` component to the record, so the three-argument constructor of
+     * 26.1–26.3 is reached reflectively there.
+     */
+    @JvmStatic
+    fun keyEvent(key: Int, keycode: Int, modifiers: Int): KeyEvent {
+        val legacy = legacyKeyEventCtor
+        return if (legacy != null) {
+            legacy.newInstance(key, keycode, modifiers)
+        } else {
+            KeyEvent(key, keycode, modifiers, false)
+        }
+    }
+
     private val keyboard: InputConstants.Type by lazy(LazyThreadSafetyMode.PUBLICATION) {
         typeNamed("KEYBOARD", "KEYSYM")
             ?: error("No keyboard InputConstants.Type found on this Minecraft version")
@@ -110,6 +127,12 @@ object InputCompat {
         runCatching {
             InputConstants::class.java.getMethod("isKeyDown", Window::class.java, Int::class.javaPrimitiveType)
         }.getOrNull()
+    }
+
+    /** Non-null on 26.1–26.3, before `KeyEvent` gained its `repeat` component. */
+    private val legacyKeyEventCtor: java.lang.reflect.Constructor<KeyEvent>? by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        val int = Int::class.javaPrimitiveType
+        runCatching { KeyEvent::class.java.getConstructor(int, int, int) }.getOrNull()
     }
 
     private val press: Int by lazy(LazyThreadSafetyMode.PUBLICATION) { intConstant("PRESS", 1) }

@@ -27,6 +27,7 @@ plugins {
 include(":core")
 include(":gui")
 include(":gui:26_1")
+include(":gui:26_4")
 
 
 include("shortcuts")

@@ -8,7 +8,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
-import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import org.spongepowered.asm.mixin.Debug;
@@ -35,7 +34,7 @@ public class MixinMouse {
             Screen currentScreen = ClientCompat.getScreen(client);
             if (currentScreen != null) {
                 currentScreen.keyPressed(
-                    new KeyEvent(
+                    InputCompat.keyEvent(
                             InputCompat.escape(),
                             button.button(),
                             0)
